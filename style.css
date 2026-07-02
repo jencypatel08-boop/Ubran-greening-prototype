@@ -1,0 +1,60 @@
+/* 1. Global Reset: Makes the app fill the entire web browser window without margins */
+body, html { 
+    margin: 0; 
+    padding: 0; 
+    height: 100%; 
+    width: 100%;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    display: flex; /* This aligns the sidebar and map side-by-side horizontally */
+}
+
+/* 2. Sidebar Layout: Takes up exactly 45% of the screen width */
+#sidebar {
+    width: 45%;
+    height: 100vh; /* 100vh means 100% of the Viewport Height (screen height) */
+    background-color: #f8f9fa; /* Light grey background */
+    box-shadow: 2px 0px 10px rgba(0,0,0,0.1); /* Adds a subtle shadow on the right edge */
+    padding: 20px;
+    box-sizing: border-box; /* Ensures padding doesn't accidentally make the sidebar wider */
+    z-index: 1000; /* Forces the sidebar to stay on top of the map layers */
+    display: flex;
+    flex-direction: column; /* Stacks the content inside the sidebar vertically (top to bottom) */
+    gap: 20px; /* Puts a 20px gap between every element inside the sidebar */
+}
+
+/* 3. Map Layout: Takes up the remaining 70% of the screen width */
+#map { 
+    width: 70%; 
+    height: 100vh; 
+}
+
+/* 4. Inputs and Buttons: Makes them look neat with rounded corners */
+input, button {
+    padding: 10px;
+    font-size: 16px;
+    border-radius: 5px;
+    border: 1px solid #ccc;
+    width: 100%; /* Makes them stretch to fill the full width of the sidebar */
+    box-sizing: border-box;
+}
+
+/* 5. Button Hover Effect: Changes the green shade when your mouse hovers over it */
+button {
+    background-color: #2e7d32; /* Forest green */
+    color: white;
+    border: none;
+    cursor: pointer;
+    font-weight: bold;
+}
+button:hover { 
+    background-color: #1b5e20; /* Darker green on hover */
+}
+
+/* 6. Information Card: Box styling for the environmental data */
+.data-card {
+    background: white;
+    padding: 15px;
+    border-radius: 8px;
+    border-left: 5px solid #2e7d32; /* Adds that cool thick green accent line on the left side */
+    box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+}

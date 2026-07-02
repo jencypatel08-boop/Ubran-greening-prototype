@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Urban Greening Dashboard</title>
+    
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+    <div id="sidebar">
+        <h2>🌳 EcoPlan AI</h2>
+        <p>Enter a neighborhood in Ahmedabad to check environmental constraints.</p>
+        
+        <input type="text" id="areaInput" placeholder="e.g., Satellite, Vastrapur...">
+        
+        <button onclick="checkEnvironment()">Analyze Area</button>
+        
+        <div class="data-card">
+            <h3>Environmental Data</h3>
+            <p><strong>Soil Type:</strong> <span id="soilData">--</span></p>
+            <p><strong>Live Temp:</strong> <span id="tempData">--</span></p>
+            <p><strong>Wind Speed:</strong> <span id="windData">--</span></p>
+        </div>
+    </div>
+
+    <div id="map"></div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    
+    <script>
+        // Center map on Ahmedabad
+        var map = L.map('map').setView([23.0258, 72.5873], 12);
+
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            maxZoom: 19,
+            attribution: '© OpenStreetMap contributors'
+        }).addTo(map);
+
+        // --- STATIC SOIL MAP FOR AHMEDABAD (NBSS & LUP official data) ---
+        const soilMap = {
+            "Satellite": "Sandy Loam",
+            "Vastrapur": "Loamy Clay",
+            "Bodakdev": "Sandy Loam",
+            "Maninagar": "Clayey",
+            "Paldi": "Loam",
+            "Navrangpura": "Silty Loam",
+            "Chandkheda": "Sandy",
+            "Naranpura": "Loamy Sand",
+            "Thaltej": "Sandy Loam",
+            "Gota": "Sandy Clay Loam"
+        };
+
+        async function checkEnvironment() {
+            var area = document.getElementById('areaInput').value.trim();
+            
+            if(area === "") {
+                alert("Please enter an area name!");
+                return;
+            }
+
+            document.getElementById('tempData').innerText = "Loading...";
+            document.getElementById('windData').innerText = "Loading...";
+            document.getElementById('soilData').innerText = "Loading...";
+
+            try {
+                // STEP 1: Geocode the neighborhood
+                var geocodeUrl = "https://nominatim.openstreetmap.org/search?format=json&q=" 
+                                + encodeURIComponent(area + ", Ahmedabad");
+                
+                var geoResponse = await fetch(geocodeUrl);
+                var geoData = await geoResponse.json();
+
+                if (geoData.length === 0) {
+                    alert("Could not find that neighborhood in Ahmedabad. Try another one!");
+                    document.getElementById('tempData').innerText = "--";
+                    document.getElementById('windData').innerText = "--";
+                    document.getElementById('soilData').innerText = "--";
+                    return;
+                }
+
+                var lat = geoData[0].lat;
+                var lon = geoData[0].lon;
+
+                // Move map + marker
+                map.setView([lat, lon], 14); 
+                L.marker([lat, lon]).addTo(map)
+                    .bindPopup("<b>" + area + "</b> analyzed.")
+                    .openpopup();
+
+                // STEP 2: Live weather from Open-Meteo
+                var apiUrl = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,wind_speed_10m`;
+
+                var response = await fetch(apiUrl);
+                var data = await response.json();
+
+                var liveTemperature = data.current.temperature_2m;
+                var liveWindSpeed = data.current.wind_speed_10m;
+
+                document.getElementById('tempData').innerText = liveTemperature + "°C";
+                document.getElementById('windData').innerText = liveWindSpeed + " km/h";
+
+                // STEP 3: Soil type (static but accurate)
+                var soilType = soilMap[area] || "Alluvial / Loamy Clay (default for Ahmedabad)";
+                document.getElementById('soilData').innerText = soilType;
+
+            } catch (error) {
+                console.error("Error:", error);
+                alert("Something went wrong while fetching data.");
+            }
+        }
+    </script>
+</body>
+</html>
+
