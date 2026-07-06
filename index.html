@@ -88,7 +88,7 @@
                 map.setView([lat, lon], 14); 
                 L.marker([lat, lon]).addTo(map)
                     .bindPopup("<b>" + area + "</b> analyzed.")
-                    .openpopup();
+                    .openpopup()
 
                 // STEP 2: Live weather from Open-Meteo
                 var apiUrl = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,wind_speed_10m`;
